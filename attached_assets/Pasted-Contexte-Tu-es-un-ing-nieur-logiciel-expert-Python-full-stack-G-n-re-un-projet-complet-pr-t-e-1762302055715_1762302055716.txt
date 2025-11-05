@@ -1,0 +1,72 @@
+Contexte :
+Tu es un ingénieur logiciel expert Python full-stack. Génère un projet complet, prêt à exécuter sur Replit, pour un logiciel de gestion d'hôtel nommé "Starlight Hôtel". Utilise le branding et les informations des images fournies (logo Starlight, panneau des services, discussions WhatsApp) comme référence pour les données initiales, le contenu et l'identité visuelle.
+
+Contraintes techniques :
+- Python 3.11+, Flask, SQLAlchemy + SQLite, Jinja2 templates, Bootstrap (responsive).
+- Structure complète : main.py (point d'entrée), app/__init__.py, app/models.py, app/routes.py, app/forms.py (optionnel), app/pos.py (module POS), templates/, static/, requirements.txt, seed_db.py, README.md, tests/.
+- Fournir scripts pour initialiser DB (seed_db.py) et commandes Replit (comment lancer).
+
+Rôles & permissions :
+- `admin` : accès complet (utilisateurs, chambres, réservations, POS complet, services/produits, impressions A4 et tickets).
+- `receptionniste` : gestion réservations, check-in/out, access POS mais **uniquement services** ; peut imprimer factures A4.
+- `caissier` : accès limité au POS **uniquement produits consommables** ; peut encaisser, émettre tickets thermiques 80mm ; **ne peut pas** accéder aux pages de gestion réservations/chambres ni imprimer factures A4 (sauf si admin lui octroie droit).
+
+POS (détails fonctionnels) :
+- Base POS commune (table Product) : id, nom, description, type (`consommable` ou `service`), prix_unitaire, taxe_applicable, stock (optionnel).
+- Interface POS responsive :
+  - Filtrage automatique selon rôle (caissier voit seulement `type=consommable`; réceptionniste voit seulement `type=service`; admin voit tout).
+  - Création de panier, calcul HT/TTC, application remises, paiement (espèces/carte), génération de ticket/facture.
+  - Liaison vente -> réservation (si vente faite pour un client en séjour).
+- Impression ticket thermique 80mm :
+  - Format texte simple, largeur adaptée 80mm; inclure nom hôtel, date/heure, liste items, total, merci.
+  - Générateur de texte prêt pour envoi à imprimante thermique (ex : via fichier .txt ou commande ESC/POS si futur).
+- Impression facture A4 :
+  - PDF format A4, logo Starlight, détails client/réservation, ligne services/produits, taxes, total, signature.
+  - Généré via library Python (reportlab ou WeasyPrint). Fournir exemple PDF dans /examples.
+
+Gestion des chambres & seeds (d'après photos) :
+- Catégories : Confort (20_000 FCFA), Élégance (30_000 FCFA), Premium (40_000 FCFA), Deluxe (50_000 FCFA), Suite (70_000 FCFA).
+- Répartition initiale :
+  - Élégance : 101,104,201,204
+  - Deluxe : 102,106,108,202,206,208
+  - Premium : 103,105,107,203,205,207
+  - Suites : 301,302,303,304
+  - Confort : 305,306,307,308
+- Modèles : Chambre, Reservation, Client, User (avec role), Product, Sale/Order, Invoice.
+
+Fonctionnalités réservations & facturation :
+- Création réservation (client, chambre(s), dates, paiement partiel possible).
+- Vérification conflits de date (lock sur chambre).
+- Check-in / check-out : mise à jour statut chambre, facturation automatique des nuits + services.
+- Facture détaillée (nuitées + lignes POS).
+- Export CSV/PDF.
+
+Tableau de bord & rapports :
+- KPI : taux d'occupation, revenus POS vs hébergement (jour/semaine/mois), réservations à venir, top produits vendus.
+- Ventes POS en temps réel + filtre par utilisateur (caissier).
+
+Sécurité & logs :
+- Hash des mots de passe (bcrypt).
+- Journalisation basique des actions POS, reservations, impressions.
+
+Tests & documentation :
+- 3 tests unitaires minimum (calcul montant réservation, création vente POS filtrage rôle, génération facture PDF basique).
+- README.md en français : comment lancer sur Replit (`python main.py`), initialiser DB (`python seed_db.py`), comptes test (admin/receptionniste/caissier), comment imprimer A4 vs ticket 80mm, dépendances.
+
+Données seed & comptes tests :
+- admin@example.com / Admin123!
+- reception@example.com / Reception123!
+- caissier@example.com / Caissier123!
+- Insérer les chambres et tarifs cités et 2–3 réservations de démonstration + quelques produits consommables (boissons, snack, pizza) et services (piscine, spa, restauration).
+
+Livrables :
+- Arborescence du projet affichée.
+- Contenu complet et prêt à copier/coller de chaque fichier essentiel (main.py, app/models.py, routes, templates principaux, seed_db.py, README.md, requirements.txt).
+- Exemple de ticket thermique (fichier txt) et exemple facture A4 (PDF) générés par seed.
+- Code écrit en français (messages, labels, README).
+- Ne demande aucune info supplémentaire : fournis tout.
+
+Critères d'acceptation :
+- Projet démarre localement sur Replit avec un seul fichier de commande.
+- Les trois rôles ont exactement les accès décrits (POS filtré selon rôle).
+- Impressions A4 (facture) et ticket 80mm (ticket POS) générés correctement par endpoints distincts.
