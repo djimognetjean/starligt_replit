@@ -52,6 +52,7 @@ def test_calcul_montant_reservation(app):
         )
         
         # Vérifier le calcul
+        reservation.chambre = chambre
         assert reservation.nombre_nuits == 3
         montant_calcule = reservation.calculer_montant_total()
         assert montant_calcule == 150000  # 3 nuits x 50000 FCFA
