@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Point de Vente - Starlight Hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-cash-register"></i> Point de Vente (POS)</h2>
+        <p class="text-muted">
+            Accès: 
+            {% if current_user.role == 'admin' %}
+                <span class="badge bg-success">Tous produits et services</span>
+            {% elif current_user.role == 'caissier' %}
+                <span class="badge bg-info">Produits consommables uniquement</span>
+            {% elif current_user.role == 'receptionniste' %}
+                <span class="badge bg-warning">Services uniquement</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-box"></i> Produits/Services disponibles
+            </div>
+            <div class="card-body">
+                <div class="row" id="produits-list">
+                    {% for produit in produits %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100" style="cursor:pointer;" onclick="ajouterAuPanier({{ produit.id }}, '{{ produit.nom }}', {{ produit.prix_unitaire }}, {{ produit.taxe_taux }})">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ produit.nom }}</h6>
+                                <p class="card-text">
+                                    <small>{{ produit.description or '' }}</small><br>
+                                    <strong>{{ "{:,.0f}".format(produit.prix_unitaire) }} FCFA</strong>
+                                    <span class="badge bg-{{ 'warning' if produit.type == 'service' else 'primary' }}">
+                                        {{ produit.type }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-shopping-cart"></i> Panier
+            </div>
+            <div class="card-body">
+                <div id="panier-items"></div>
+                
+                <hr>
+                
+                <div class="mb-2">
+                    <strong>Sous-total HT:</strong>
+                    <span class="float-end" id="montant-ht">0 FCFA</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Taxes:</strong>
+                    <span class="float-end" id="montant-taxe">0 FCFA</span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Remise (FCFA):</label>
+                    <input type="number" class="form-control" id="remise" value="0" min="0" onchange="calculerTotaux()">
+                </div>
+                <div class="mb-3">
+                    <h4>
+                        <strong>Total TTC:</strong>
+                        <span class="float-end text-primary" id="montant-ttc">0 FCFA</span>
+                    </h4>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <label class="form-label">Mode de paiement:</label>
+                    <select class="form-select" id="mode-paiement">
+                        <option value="espèces">Espèces</option>
+                        <option value="carte">Carte bancaire</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Lier à une réservation (optionnel):</label>
+                    <select class="form-select" id="reservation-id">
+                        <option value="">-- Aucune --</option>
+                        {% for reservation in reservations %}
+                        <option value="{{ reservation.id }}">
+                            #{{ reservation.id }} - {{ reservation.client.nom_complet }} - Ch. {{ reservation.chambre.numero }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button class="btn btn-success w-100" onclick="validerVente()">
+                    <i class="fas fa-check"></i> Valider la vente
+                </button>
+                <button class="btn btn-secondary w-100 mt-2" onclick="viderPanier()">
+                    <i class="fas fa-trash"></i> Vider le panier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let panier = [];
+
+function ajouterAuPanier(id, nom, prix, taxe) {
+    const existant = panier.find(item => item.produit_id === id);
+    if (existant) {
+        existant.quantite++;
+    } else {
+        panier.push({
+            produit_id: id,
+            nom: nom,
+            prix_unitaire: prix,
+            taxe_taux: taxe,
+            quantite: 1
+        });
+    }
+    afficherPanier();
+    calculerTotaux();
+}
+
+function retirerDuPanier(index) {
+    panier.splice(index, 1);
+    afficherPanier();
+    calculerTotaux();
+}
+
+function modifierQuantite(index, quantite) {
+    if (quantite > 0) {
+        panier[index].quantite = quantite;
+        afficherPanier();
+        calculerTotaux();
+    }
+}
+
+function afficherPanier() {
+    const panierItems = document.getElementById('panier-items');
+    if (panier.length === 0) {
+        panierItems.innerHTML = '<p class="text-muted">Panier vide</p>';
+        return;
+    }
+    
+    let html = '';
+    panier.forEach((item, index) => {
+        html += `
+            <div class="mb-2 border-bottom pb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong>${item.nom}</strong>
+                    <button class="btn btn-sm btn-danger" onclick="retirerDuPanier(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <input type="number" class="form-control form-control-sm w-50" 
+                           value="${item.quantite}" min="1" 
+                           onchange="modifierQuantite(${index}, parseInt(this.value))">
+                    <span>${(item.prix_unitaire * item.quantite).toLocaleString()} FCFA</span>
+                </div>
+            </div>
+        `;
+    });
+    panierItems.innerHTML = html;
+}
+
+function calculerTotaux() {
+    let montantHT = 0;
+    let montantTaxe = 0;
+    
+    panier.forEach(item => {
+        const total = item.prix_unitaire * item.quantite;
+        montantHT += total;
+        montantTaxe += total * (item.taxe_taux / 100);
+    });
+    
+    const remise = parseFloat(document.getElementById('remise').value) || 0;
+    const montantTTC = montantHT + montantTaxe - remise;
+    
+    document.getElementById('montant-ht').textContent = montantHT.toLocaleString() + ' FCFA';
+    document.getElementById('montant-taxe').textContent = montantTaxe.toLocaleString() + ' FCFA';
+    document.getElementById('montant-ttc').textContent = montantTTC.toLocaleString() + ' FCFA';
+}
+
+function viderPanier() {
+    panier = [];
+    afficherPanier();
+    calculerTotaux();
+}
+
+async function validerVente() {
+    if (panier.length === 0) {
+        alert('Le panier est vide');
+        return;
+    }
+    
+    const data = {
+        items: panier,
+        mode_paiement: document.getElementById('mode-paiement').value,
+        remise: parseFloat(document.getElementById('remise').value) || 0,
+        reservation_id: document.getElementById('reservation-id').value || null
+    };
+    
+    try {
+        const response = await fetch('{{ url_for("pos.creer_vente") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Vente enregistrée avec succès!');
+            
+            // Proposer l'impression
+            if (confirm('Voulez-vous imprimer un ticket thermique?')) {
+                window.open('{{ url_for("pos.imprimer_ticket", id=0) }}'.replace('0', result.vente_id));
+            }
+            
+            {% if current_user.can_print_invoice_a4() %}
+            if (confirm('Voulez-vous imprimer une facture A4?')) {
+                window.open('{{ url_for("pos.imprimer_facture", id=0) }}'.replace('0', result.vente_id));
+            }
+            {% endif %}
+            
+            viderPanier();
+        } else {
+            alert('Erreur: ' + (result.error || 'Erreur inconnue'));
+        }
+    } catch (error) {
+        alert('Erreur lors de la vente: ' + error);
+    }
+}
+</script>
+{% endblock %}

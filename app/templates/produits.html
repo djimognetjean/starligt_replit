@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Produits - Starlight Hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-box"></i> Gestion des Produits</h2>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>Prix unitaire</th>
+                        <th>Taxe</th>
+                        <th>Stock</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produit in produits %}
+                    <tr>
+                        <td>{{ produit.id }}</td>
+                        <td>{{ produit.nom }}</td>
+                        <td><span class="badge bg-{{ 'warning' if produit.type == 'service' else 'primary' }}">{{ produit.type }}</span></td>
+                        <td>{{ "{:,.0f}".format(produit.prix_unitaire) }} FCFA</td>
+                        <td>{{ produit.taxe_taux }}%</td>
+                        <td>{{ produit.stock if produit.type == 'consommable' else 'N/A' }}</td>
+                        <td>
+                            {% if produit.actif %}
+                            <span class="badge bg-success">Actif</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

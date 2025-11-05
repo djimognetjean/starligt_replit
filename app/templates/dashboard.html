@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - Starlight Hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-tachometer-alt"></i> Tableau de bord</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- KPI Cards -->
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-percentage"></i> Taux d'occupation</h5>
+                <h2>{{ "%.1f"|format(taux_occupation) }}%</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-bed"></i> Chambres disponibles</h5>
+                <h2>{{ chambres_disponibles }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-calendar-check"></i> Réservations en cours</h5>
+                <h2>{{ reservations_en_cours }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-cash-register"></i> Revenus POS (jour)</h5>
+                <h2>{{ "{:,.0f}".format(revenus_pos_jour) }} FCFA</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-alt"></i> Réservations à venir
+            </div>
+            <div class="card-body">
+                {% if reservations_a_venir %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Chambre</th>
+                                <th>Arrivée</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in reservations_a_venir %}
+                            <tr>
+                                <td>{{ reservation.client.nom_complet }}</td>
+                                <td>{{ reservation.chambre.numero }}</td>
+                                <td>{{ reservation.date_arrivee.strftime('%d/%m/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune réservation à venir</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Top 5 produits vendus
+            </div>
+            <div class="card-body">
+                {% if top_produits %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Quantité vendue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produit in top_produits %}
+                            <tr>
+                                <td>{{ produit[0] }}</td>
+                                <td><span class="badge bg-primary">{{ produit[1] }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune vente enregistrée</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-money-bill-wave"></i> Revenus
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <h5>Revenus Hébergement (mois)</h5>
+                        <h3 class="text-primary">{{ "{:,.0f}".format(revenus_hebergement_mois) }} FCFA</h3>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Revenus POS (jour)</h5>
+                        <h3 class="text-success">{{ "{:,.0f}".format(revenus_pos_jour) }} FCFA</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

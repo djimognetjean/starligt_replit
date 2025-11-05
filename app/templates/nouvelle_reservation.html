@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Nouvelle réservation - Starlight Hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-plus"></i> Nouvelle réservation</h2>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <h4>Informations Client</h4>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Client existant (optionnel)</label>
+                    <select class="form-select" name="client_id" id="client_id">
+                        <option value="">-- Nouveau client --</option>
+                        {% for client in clients %}
+                        <option value="{{ client.id }}">{{ client.nom_complet }} - {{ client.telephone }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div id="nouveau_client_fields">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom *</label>
+                        <input type="text" class="form-control" name="nom" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Prénom *</label>
+                        <input type="text" class="form-control" name="prenom" required>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" name="telephone">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Pièce d'identité</label>
+                        <input type="text" class="form-control" name="piece_identite">
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <h4>Informations Réservation</h4>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Chambre *</label>
+                    <select class="form-select" name="chambre_id" required>
+                        <option value="">-- Sélectionner --</option>
+                        {% for chambre in chambres %}
+                        <option value="{{ chambre.id }}">
+                            {{ chambre.numero }} - {{ chambre.categorie }} ({{ "{:,.0f}".format(chambre.prix_nuit) }} FCFA)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date d'arrivée *</label>
+                    <input type="date" class="form-control" name="date_arrivee" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date de départ *</label>
+                    <input type="date" class="form-control" name="date_depart" required>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Montant payé (FCFA)</label>
+                    <input type="number" class="form-control" name="montant_paye" value="0" min="0" step="1000">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-control" name="notes" rows="2"></textarea>
+                </div>
+            </div>
+            
+            <div class="text-end">
+                <a href="{{ url_for('reservation.liste') }}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Créer la réservation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('client_id').addEventListener('change', function() {
+    const nouveauClientFields = document.getElementById('nouveau_client_fields');
+    if (this.value) {
+        nouveauClientFields.style.display = 'none';
+        nouveauClientFields.querySelectorAll('input').forEach(input => {
+            input.removeAttribute('required');
+        });
+    } else {
+        nouveauClientFields.style.display = 'block';
+        document.querySelector('input[name="nom"]').setAttribute('required', '');
+        document.querySelector('input[name="prenom"]').setAttribute('required', '');
+    }
+});
+</script>
+{% endblock %}

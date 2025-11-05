@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Chambres - Starlight Hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-bed"></i> Gestion des Chambres</h2>
+    </div>
+</div>
+
+<div class="row">
+    {% for chambre in chambres %}
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-header">
+                Chambre {{ chambre.numero }}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{{ chambre.categorie }}</h5>
+                <p class="card-text">
+                    <strong>Prix:</strong> {{ "{:,.0f}".format(chambre.prix_nuit) }} FCFA/nuit<br>
+                    <strong>Statut:</strong> 
+                    <span class="badge badge-{{ chambre.statut }}">{{ chambre.statut.capitalize() }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
